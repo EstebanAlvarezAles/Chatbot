@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Precios en campo</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#eef1f5;color:#1b2430;display:flex;flex-direction:column;height:100dvh}
+header{background:#12365f;color:#fff;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+header h1{font-size:17px;margin:0}
+header .tools{display:flex;gap:6px}
+header button{background:#ffffff22;color:#fff;border:0;border-radius:8px;padding:7px 10px;font-size:13px}
+#chat{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
+.msg{max-width:86%;padding:10px 13px;border-radius:14px;line-height:1.35;font-size:16px;white-space:pre-wrap}
+.bot{background:#fff;align-self:flex-start;border-bottom-left-radius:4px;box-shadow:0 1px 2px #0002}
+.user{background:#1f6feb;color:#fff;align-self:flex-end;border-bottom-right-radius:4px}
+.opts{display:flex;flex-wrap:wrap;gap:8px;align-self:flex-start;max-width:100%}
+.opts button{background:#fff;border:1.5px solid #1f6feb;color:#1f6feb;border-radius:20px;padding:10px 14px;font-size:15px}
+.opts button:active{background:#1f6feb;color:#fff}
+.opts button.sec{border-color:#8a94a3;color:#4a5565}
+.opts button.si{border-color:#1a7f37;color:#1a7f37}
+.opts button.no{border-color:#cf222e;color:#cf222e}
+#bar{display:none;padding:10px;background:#fff;border-top:1px solid #d0d7de;gap:8px}
+#bar input{flex:1;font-size:18px;padding:10px;border:1.5px solid #8a94a3;border-radius:10px}
+#bar button{background:#1f6feb;color:#fff;border:0;border-radius:10px;padding:0 18px;font-size:16px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Levantamiento y auditoría de precios</h1>
+  <div class="tools">
+    <button id="bBase" title="Cargar base de precios (CSV)">Base</button>
+    <button id="bExp" title="Descargar registros">Exportar</button>
+  </div>
+</header>
+<div id="chat"></div>
+<form id="bar"><input id="inp" inputmode="decimal" autocomplete="off" placeholder="Precio, ej. 2.35"><button>Enviar</button></form>
+<input type="file" id="file" accept=".csv" hidden>
+<script>
+const PRODUCTOS = [{"categoria": "JABON DE TOCADOR", "marca": "ZK12", "gramaje": "420"}, {"categoria": "JABON DE TOCADOR", "marca": "PROTEX", "gramaje": "330"}, {"categoria": "JABON DE TOCADOR", "marca": "REXONA", "gramaje": "330"}, {"categoria": "LAVAVAJILLAS", "marca": "ZAGAZ", "gramaje": "235"}, {"categoria": "LAVAVAJILLAS", "marca": "AXION", "gramaje": "235"}, {"categoria": "LAVAVAJILLAS", "marca": "LAVA", "gramaje": "235"}, {"categoria": "LAVAVAJILLAS", "marca": "ZAGAZ", "gramaje": "400"}, {"categoria": "LAVAVAJILLAS", "marca": "AXION", "gramaje": "450"}, {"categoria": "LAVAVAJILLAS", "marca": "LAVA", "gramaje": "450"}, {"categoria": "LAVAVAJILLAS", "marca": "KLINPIAX", "gramaje": "425"}, {"categoria": "LAVAVAJILLAS", "marca": "LAVATODO", "gramaje": "425"}, {"categoria": "LAVAVAJILLAS", "marca": "ZAGAZ", "gramaje": "1000"}, {"categoria": "LAVAVAJILLAS", "marca": "AXION", "gramaje": "850"}, {"categoria": "LAVAVAJILLAS", "marca": "LAVA", "gramaje": "900"}, {"categoria": "LAVAVAJILLAS", "marca": "KLINPIAX", "gramaje": "1000"}, {"categoria": "LAVAVAJILLAS", "marca": "LAVATODO", "gramaje": "1000"}, {"categoria": "DETERGENTE LIQUIDO", "marca": "FAB LIQUIDO", "gramaje": "900"}, {"categoria": "DETERGENTE LIQUIDO", "marca": "CICLON LIQUIDO", "gramaje": "900"}, {"categoria": "DETERGENTE LIQUIDO", "marca": "DEJA LIQUIDO", "gramaje": "900"}, {"categoria": "DETERGENTE LIQUIDO", "marca": "FAB LIQUIDO", "gramaje": "2000"}, {"categoria": "DETERGENTE LIQUIDO", "marca": "CICLON LIQUIDO", "gramaje": "1800"}, {"categoria": "DETERGENTE LIQUIDO", "marca": "DEJA LIQUIDO", "gramaje": "1800"}, {"categoria": "DETERGENTE LIQUIDO", "marca": "FAB LIQUIDO", "gramaje": "5000"}, {"categoria": "DETERGENTE LIQUIDO", "marca": "CICLON LIQUIDO", "gramaje": "5000"}, {"categoria": "DETERGENTE POLVO", "marca": "FAB", "gramaje": "1200"}, {"categoria": "DETERGENTE POLVO", "marca": "CICLON", "gramaje": "1200"}, {"categoria": "DETERGENTE POLVO", "marca": "DEJA", "gramaje": "1200"}, {"categoria": "DETERGENTE POLVO", "marca": "ULTRAKLIN", "gramaje": "1100"}, {"categoria": "DETERGENTE POLVO", "marca": "GOL", "gramaje": "1000"}, {"categoria": "DETERGENTE POLVO", "marca": "SURF", "gramaje": "1000"}, {"categoria": "DETERGENTE POLVO", "marca": "FAB", "gramaje": "2000"}, {"categoria": "DETERGENTE POLVO", "marca": "CICLON", "gramaje": "2000"}, {"categoria": "DETERGENTE POLVO", "marca": "DEJA", "gramaje": "2000"}, {"categoria": "DETERGENTE POLVO", "marca": "FAB", "gramaje": "4500"}, {"categoria": "DETERGENTE POLVO", "marca": "CICLON", "gramaje": "4500"}, {"categoria": "DETERGENTE POLVO", "marca": "DEJA", "gramaje": "5000"}, {"categoria": "DETERGENTE POLVO", "marca": "ULTRAKLIN", "gramaje": "4500"}, {"categoria": "DETERGENTE POLVO", "marca": "GOL", "gramaje": "5000"}, {"categoria": "DETERGENTE POLVO", "marca": "SURF", "gramaje": "5000"}, {"categoria": "CLORO LIQUIDO", "marca": "CLOROX", "gramaje": "120"}, {"categoria": "CLORO LIQUIDO", "marca": "CLOROX", "gramaje": "250"}, {"categoria": "CLORO LIQUIDO", "marca": "CLOROX", "gramaje": "300"}, {"categoria": "CLORO LIQUIDO", "marca": "CLOROX", "gramaje": "500"}, {"categoria": "CLORO LIQUIDO", "marca": "CLOROX", "gramaje": "1000"}, {"categoria": "CLORO LIQUIDO", "marca": "CLOROX", "gramaje": "2000"}, {"categoria": "CLORO LIQUIDO", "marca": "CLOROX", "gramaje": "3800"}, {"categoria": "DESINFECTANTES", "marca": "OLIMPIA", "gramaje": "240"}, {"categoria": "DESINFECTANTES", "marca": "OLIMPIA", "gramaje": "450"}, {"categoria": "DESINFECTANTES", "marca": "OLIMPIA", "gramaje": "900"}, {"categoria": "DESINFECTANTES", "marca": "OLIMPIA", "gramaje": "1800"}, {"categoria": "CLORO LIQUIDO", "marca": "TIPS", "gramaje": "120"}, {"categoria": "CLORO LIQUIDO", "marca": "TIPS", "gramaje": "270"}, {"categoria": "CLORO LIQUIDO", "marca": "TIPS", "gramaje": "265"}, {"categoria": "CLORO LIQUIDO", "marca": "TIPS", "gramaje": "500"}, {"categoria": "CLORO LIQUIDO", "marca": "TIPS", "gramaje": "1000"}, {"categoria": "CLORO LIQUIDO", "marca": "TIPS", "gramaje": "2000"}, {"categoria": "CLORO LIQUIDO", "marca": "TIPS", "gramaje": "3800"}, {"categoria": "DESINFECTANTES", "marca": "TIPS", "gramaje": "100"}, {"categoria": "DESINFECTANTES", "marca": "TIPS", "gramaje": "240"}, {"categoria": "DESINFECTANTES", "marca": "TIPS", "gramaje": "500"}, {"categoria": "DESINFECTANTES", "marca": "TIPS", "gramaje": "1000"}, {"categoria": "DESINFECTANTES", "marca": "TIPS", "gramaje": "2000"}, {"categoria": "DESINFECTANTES", "marca": "TIPS", "gramaje": "3800"}, {"categoria": "DESINFECTANTES", "marca": "KALIPTO", "gramaje": "500"}, {"categoria": "DESINFECTANTES", "marca": "KALIPTO", "gramaje": "900"}, {"categoria": "DESINFECTANTES", "marca": "KALIPTO", "gramaje": "1000"}, {"categoria": "DESINFECTANTES", "marca": "KALIPTO", "gramaje": "2000"}, {"categoria": "DESINFECTANTES", "marca": "KALIPTO", "gramaje": "3800"}, {"categoria": "JABON DE LAVAR", "marca": "ALES BLANCO X1", "gramaje": "240"}, {"categoria": "JABON DE LAVAR", "marca": "LAVATODO BLANCO X1", "gramaje": "230"}, {"categoria": "JABON DE LAVAR", "marca": "TOP COMBI BLANCO X1", "gramaje": "230"}, {"categoria": "JABON DE LAVAR", "marca": "ALES BLANCO X2", "gramaje": "480"}, {"categoria": "JABON DE LAVAR", "marca": "LAVATODO BLANCO X2", "gramaje": "460"}, {"categoria": "JABON DE LAVAR", "marca": "TOP COMBI BLANCO X2", "gramaje": "460"}, {"categoria": "JABON DE LAVAR", "marca": "ALES AZUL X1", "gramaje": "230"}, {"categoria": "JABON DE LAVAR", "marca": "LIDER AZUL X1", "gramaje": "250"}, {"categoria": "JABON DE LAVAR", "marca": "ALES AZUL X2", "gramaje": "460"}, {"categoria": "JABON DE LAVAR", "marca": "LAVATODO AZUL X2", "gramaje": "460"}, {"categoria": "JABON DE LAVAR", "marca": "ALES AZUL X4", "gramaje": "920"}, {"categoria": "JABON DE LAVAR", "marca": "AZUL ACTIVO", "gramaje": "920"}, {"categoria": "JABON DE LAVAR", "marca": "LIDER AZUL X4", "gramaje": "640"}];
+const ZONAS = ["Moderno","Tradicional Norte","Tradicional Sur"];
+// Nombre mostrado -> nombre en la base
+const CATEGORIAS = {
+  "Jabón de lavar":"JABON DE LAVAR","Jabón de tocador":"JABON DE TOCADOR",
+  "Detergente Polvo":"DETERGENTE POLVO","Detergente Líquido":"DETERGENTE LIQUIDO",
+  "Lavavajillas":"LAVAVAJILLAS","Quitamanchas":"QUITAMANCHAS","Cloro":"CLORO LIQUIDO",
+  "Desinfectante":"DESINFECTANTES","Barra Detergente":"BARRA DETERGENTE"
+};
+const norm = s => String(s).trim().toUpperCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
+const key = (c,m,g) => [norm(c),norm(m),String(g).trim()].join("|");
+const keyZ = (z,c,m,g) => norm(z)+"|"+key(c,m,g);
+
+let PRECIOS = {};            // clave -> precio
+try { PRECIOS = JSON.parse(localStorage.getItem("precios_base")||"{}"); } catch(e){}
+let REG = [];
+try { REG = JSON.parse(localStorage.getItem("registros")||"[]"); } catch(e){}
+// --- Envío a Google Sheets (Apps Script) con cola de pendientes ---
+const SHEET_URL = "https://script.google.com/macros/s/AKfycbzUHfxjYJ1y70u9Ykxgfpx4xfk-Xg4pzAfjtmCcmzgf9nepHYeh9pPo_uh05G-8ixkjCA/exec";
+const CAMPOS = ["fecha","zona","accion","categoria","marca","gramaje","precio_base","precio_levantado","coincide"];
+let PEND = [];
+try { PEND = JSON.parse(localStorage.getItem("pendientes")||"[]"); } catch(e){}
+function guardarPend(){ localStorage.setItem("pendientes",JSON.stringify(PEND)); }
+// Un registro sale de la cola solo cuando su envío termina: si se cierra la página a medias, no se pierde.
+let envio = null;            // envío en curso; evita mandar dos veces el mismo registro
+function enviarPendientes(){
+  if(!envio) envio = vaciarCola().finally(()=>{ envio=null; });
+  return envio;
+}
+async function vaciarCola(){
+  const fallidos=[];
+  while(PEND.length > fallidos.length){
+    const registro=PEND.find(r=>!fallidos.includes(r));
+    try {
+      await fetch(SHEET_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},body:JSON.stringify(registro)});
+      PEND=PEND.filter(r=>r!==registro); guardarPend();
+    } catch(e){ fallidos.push(registro); }
+  }
+}
+window.addEventListener("online", enviarPendientes);
+enviarPendientes();
+
+const S = {};                // estado de la conversación
+
+const chat = document.getElementById("chat"), bar = document.getElementById("bar"), inp = document.getElementById("inp");
+function scroll(){ chat.scrollTop = chat.scrollHeight; }
+function say(t,cls="bot"){ const d=document.createElement("div"); d.className="msg "+cls; d.textContent=t; chat.appendChild(d); scroll(); }
+function options(list, cb){
+  const w=document.createElement("div"); w.className="opts";
+  list.forEach(o=>{ const label=typeof o==="string"?o:o.label; const b=document.createElement("button"); b.textContent=label;
+    if(o.cls) b.className=o.cls;
+    b.onclick=()=>{ w.remove(); say(label,"user"); cb(o.value??o); }; w.appendChild(b); });
+  chat.appendChild(w); scroll();
+}
+function askPrice(text, cb){
+  say(text); bar.style.display="flex"; inp.value=""; inp.focus();
+  bar.onsubmit=e=>{ e.preventDefault();
+    const v=parseFloat(inp.value.replace(",",".")); if(isNaN(v)||v<=0){ inp.focus(); return; }
+    bar.style.display="none"; say("$ "+v.toFixed(2),"user"); cb(v); };
+}
+function guardar(extra){
+  const r=Object.assign({fecha:new Date().toISOString().slice(0,19).replace("T"," "),zona:S.zona,accion:S.accion,categoria:S.cat,marca:S.p.marca,gramaje:S.p.gramaje,precio_base:"",precio_levantado:"",coincide:""},extra);
+  REG.push(r);
+  PEND.push(Object.fromEntries(CAMPOS.map(c=>[c,r[c]]))); guardarPend(); enviarPendientes();
+  localStorage.setItem("registros",JSON.stringify(REG));
+}
+function precioBase(p){
+  const k=key(p.categoria,p.marca,p.gramaje);
+  const v = PRECIOS[keyZ(S.zona,p.categoria,p.marca,p.gramaje)] ?? PRECIOS[k];
+  return v;
+}
+
+function paso1(){
+  S.zona=S.accion=S.cat=S.p=null;
+  say("¡Hola! ¿En qué zona te encuentras?");
+  options(ZONAS, z=>{ S.zona=z; paso2(); });
+}
+function paso2(){
+  say("¿Qué vas a hacer?");
+  options(["Auditar","Levantar"], a=>{ S.accion=a; paso3(); });
+}
+function paso3(){
+  say("¿Qué categoría?");
+  options(Object.keys(CATEGORIAS), c=>{
+    S.cat=c; const items=PRODUCTOS.filter(p=>norm(p.categoria)===norm(CATEGORIAS[c]));
+    if(!items.length){ say("Todavía no hay productos cargados para "+c+". Elige otra categoría."); return paso3(); }
+    paso4(items);
+  });
+}
+function paso4(items){
+  say(S.accion==="Auditar"?"¿Qué producto vas a auditar?":"¿Qué producto vas a levantar?");
+  const opts=items.map(p=>({label:p.marca+" · "+p.gramaje, value:p}));
+  options(opts, p=>{ S.p=p; S.accion==="Auditar"?auditar(p):levantar(p); });
+}
+function auditar(p){
+  const base=precioBase(p);
+  if(base===undefined || base===""){
+    say("No tengo precio en la base para este producto.");
+    return askPrice("Ingresa el precio que ves en el punto de venta:", v=>{ guardar({precio_levantado:v.toFixed(2),coincide:"SIN BASE"}); fin(); });
+  }
+  say("El precio de este producto es de: $"+Number(base).toFixed(2)+". ¿Es correcto?");
+  options([{label:"Sí",value:"si",cls:"si"},{label:"No",value:"no",cls:"no"}], r=>{
+    if(r==="si"){ guardar({precio_base:Number(base).toFixed(2),precio_levantado:Number(base).toFixed(2),coincide:"SI"}); fin(); }
+    else askPrice("¿Cuál es el precio real?", v=>{ guardar({precio_base:Number(base).toFixed(2),precio_levantado:v.toFixed(2),coincide:"NO"}); fin(); });
+  });
+}
+function levantar(p){
+  askPrice("¿Cuál es el precio de "+p.marca+" "+p.gramaje+"?", v=>{ guardar({precio_levantado:v.toFixed(2)}); fin(); });
+}
+async function fin(){
+  // Espera el envío, pero máximo 6 s para no frenar al auditor con mala señal
+  await Promise.race([enviarPendientes(), new Promise(ok=>setTimeout(ok,6000))]);
+  say((PEND.length?"✅ Registrado (pendiente de envío por falta de señal)":"✅ Registrado y enviado")+". ¿Qué sigue?");
+  options([
+    {label:"Otro producto de "+S.cat,value:"p"},
+    {label:"Otra categoría",value:"c",cls:"sec"},
+    {label:"Cambiar acción / zona",value:"z",cls:"sec"}], r=>{
+      if(r==="p") paso4(PRODUCTOS.filter(x=>norm(x.categoria)===norm(CATEGORIAS[S.cat])));
+      else if(r==="c") paso3(); else paso1();
+  });
+}
+
+// --- Base de precios (CSV: zona,categoria,marca,gramaje,precio) ---
+function cargarCSV(texto){
+  const sep = texto.split("\n")[0].includes(";")?";":",";
+  const L=texto.replace(/\r/g,"").split("\n").filter(x=>x.trim());
+  const h=L.shift().split(sep).map(x=>norm(x).replace(/"/g,"").toLowerCase());
+  const ix=n=>h.indexOf(n);
+  const iz=ix("zona"),ic=ix("categoria"),im=ix("marca"),ig=ix("gramaje"),ip=ix("precio");
+  if(ic<0||im<0||ig<0||ip<0){ say("El CSV debe tener las columnas: zona (opcional), categoria, marca, gramaje, precio."); return; }
+  const P={}; let n=0;
+  L.forEach(l=>{ const c=l.split(sep).map(x=>x.replace(/"/g,"").trim());
+    const pr=parseFloat((c[ip]||"").replace(",",".")); if(isNaN(pr)) return;
+    const k = (iz>=0 && c[iz]) ? keyZ(c[iz],c[ic],c[im],c[ig]) : key(c[ic],c[im],c[ig]);
+    P[k]=pr; n++; });
+  PRECIOS=P; localStorage.setItem("precios_base",JSON.stringify(P));
+  say("Base cargada: "+n+" precios.");
+}
+document.getElementById("bBase").onclick=()=>document.getElementById("file").click();
+document.getElementById("file").onchange=e=>{ const f=e.target.files[0]; if(!f) return;
+  const r=new FileReader(); r.onload=()=>cargarCSV(r.result); r.readAsText(f); e.target.value=""; };
+document.getElementById("bExp").onclick=()=>{
+  if(!REG.length){ say("Aún no hay registros para exportar."); return; }
+  const cols=["fecha","zona","accion","categoria","marca","gramaje","precio_base","precio_levantado","coincide"];
+  const csv="﻿"+cols.join(",")+"\n"+REG.map(r=>cols.map(c=>'"'+String(r[c]??"").replace(/"/g,'""')+'"').join(",")).join("\n");
+  const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));
+  a.download="registros_precios_"+new Date().toISOString().slice(0,10)+".csv"; a.click();
+};
+// Intenta cargar precios_base.csv si está junto a la página (solo si no hay base cargada)
+if(!Object.keys(PRECIOS).length){
+  fetch("precios_base.csv").then(r=>r.ok?r.text():"").then(t=>{ if(t) cargarCSV(t); }).catch(()=>{});
+}
+paso1();
+</script>
+</body>
+</html>
