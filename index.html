@@ -24,6 +24,12 @@ header button{background:#ffffff22;color:#fff;border:0;border-radius:8px;padding
 #bar{display:none;padding:10px;background:#fff;border-top:1px solid #d0d7de;gap:8px}
 #bar input{flex:1;font-size:18px;padding:10px;border:1.5px solid #8a94a3;border-radius:10px}
 #bar button{background:#1f6feb;color:#fff;border:0;border-radius:10px;padding:0 18px;font-size:16px}
+.galeria{align-self:stretch;background:#fff;border-radius:12px;padding:10px;box-shadow:0 1px 2px #0002}
+.galeria .filtro{width:100%;font-size:16px;padding:9px;border:1.5px solid #8a94a3;border-radius:10px;margin-bottom:10px}
+.galeria .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.galeria figure{margin:0;font-size:12px;line-height:1.3}
+.galeria img{width:100%;height:110px;object-fit:cover;border-radius:8px;background:#dde3ea;display:block}
+.galeria figcaption{padding-top:4px;color:#3b4654}
 </style>
 </head>
 <body>
@@ -57,7 +63,7 @@ try { PRECIOS = JSON.parse(localStorage.getItem("precios_base")||"{}"); } catch(
 let REG = [];
 try { REG = JSON.parse(localStorage.getItem("registros")||"[]"); } catch(e){}
 // --- Envío a Google Sheets (Apps Script) con cola de pendientes ---
-const SHEET_URL = "https://script.google.com/macros/s/AKfycbzUHfxjYJ1y70u9Ykxgfpx4xfk-Xg4pzAfjtmCcmzgf9nepHYeh9pPo_uh05G-8ixkjCA/exec";
+const SHEET_URL = "https://script.google.com/macros/s/AKfycbx5EsxVTlJLldAuZY9FbZlMrsWnoZqwGMiPEksn4kKMMqpTrCWjSKDKR7wyqWKbCGnHSg/exec";
 const CAMPOS = ["fecha","auditor","zona","accion","categoria","marca","gramaje","precio_base","precio_levantado","coincide"];
 let PEND = [];
 try { PEND = JSON.parse(localStorage.getItem("pendientes")||"[]"); } catch(e){}
@@ -113,11 +119,15 @@ function precioBase(p){
 
 function paso0(){
   say("¿Quién eres?");
-  options(AUDITORES, a=>{ S.auditor=a; say("Hola, "+a+"."); paso1(); });
+  options(AUDITORES, a=>{ S.auditor=a; say("Hola, "+a+"."); menu(); });
+}
+function menu(){
+  say("¿Qué quieres hacer?");
+  options([{label:"Registrar precios",value:"r"},{label:"Consultar fotos",value:"f"}], r=> r==="r" ? paso1() : consultarFotos());
 }
 function paso1(){
   S.zona=S.accion=S.cat=S.p=null;
-  say("¡Hola! ¿En qué zona te encuentras?");
+  say("¿En qué zona te encuentras?");
   options(ZONAS, z=>{ S.zona=z; paso2(); });
 }
 function paso2(){
@@ -160,9 +170,10 @@ async function fin(){
     {label:"Otro producto de "+S.cat,value:"p"},
     {label:"Otra categoría",value:"c",cls:"sec"},
     {label:"Cambiar acción / zona",value:"z",cls:"sec"},
+    {label:"Menú principal",value:"m",cls:"sec"},
     {label:"Terminar y enviar",value:"t",cls:"si"}], r=>{
       if(r==="p") paso4(PRODUCTOS.filter(x=>norm(x.categoria)===norm(CATEGORIAS[S.cat])));
-      else if(r==="c") paso3(); else if(r==="t") terminar(); else paso1();
+      else if(r==="c") paso3(); else if(r==="t") terminar(); else if(r==="m") menu(); else paso1();
   });
 }
 async function terminar(){
@@ -171,6 +182,46 @@ async function terminar(){
   if(PEND.length) say("⚠️ Quedan "+PEND.length+" registro(s) sin enviar por falta de señal. Se enviarán solos cuando vuelva la conexión; no borres los datos del navegador.");
   else say("✅ Todos los registros fueron enviados. ¡Gracias, "+S.auditor+"!");
   options([{label:"Empezar de nuevo",value:"n"}], ()=>{ S.auditor=null; paso0(); });
+}
+
+// --- Consulta de fotos (carpeta de Google Drive, vía Apps Script) ---
+function consultarFotos(){
+  say("¿De qué zona quieres ver las fotos?");
+  options(["Todas",...ZONAS], z=>{
+    say("¿De qué categoría?");
+    options(["Todas",...Object.keys(CATEGORIAS)], c=> mostrarFotos(z==="Todas"?"":z, c==="Todas"?"":c));
+  });
+}
+function finConsulta(){
+  options([{label:"Otra consulta",value:"o"},{label:"Menú principal",value:"m",cls:"sec"}], r=> r==="o" ? consultarFotos() : menu());
+}
+async function mostrarFotos(zona,cat){
+  say("Buscando fotos…");
+  let lista;
+  try{
+    const u=SHEET_URL+"?accion=fotos&zona="+encodeURIComponent(zona)+"&categoria="+encodeURIComponent(cat);
+    const j=await (await fetch(u)).json();
+    if(j.error) throw new Error(j.error);
+    lista=j.fotos||[];
+  }catch(e){ say("⚠️ No pude consultar las fotos. Revisa tu conexión e inténtalo de nuevo."); return finConsulta(); }
+  if(!lista.length){ say("No hay fotos para esa búsqueda."); return finConsulta(); }
+  say(lista.length+" foto(s). Toca una para verla completa.");
+  const panel=document.createElement("div"); panel.className="galeria";
+  const filtro=document.createElement("input"); filtro.className="filtro"; filtro.placeholder="Filtrar por cliente o ciudad";
+  const grid=document.createElement("div"); grid.className="grid";
+  panel.append(filtro,grid);
+  lista.forEach(f=>{
+    const fig=document.createElement("figure"); fig.dataset.t=norm([f.cliente,f.ciudad,f.zona,f.categoria].join(" "));
+    const a=document.createElement("a"); a.href="https://drive.google.com/file/d/"+encodeURIComponent(f.id)+"/view"; a.target="_blank"; a.rel="noopener";
+    const im=document.createElement("img"); im.loading="lazy"; im.alt=f.cliente||""; im.src="https://drive.google.com/thumbnail?id="+encodeURIComponent(f.id)+"&sz=w400";
+    a.appendChild(im);
+    const cap=document.createElement("figcaption");
+    cap.textContent=[f.zona+" · "+f.categoria, f.ciudad+" · "+f.cliente, f.fecha].join("\n"); cap.style.whiteSpace="pre-line";
+    fig.append(a,cap); grid.appendChild(fig);
+  });
+  filtro.oninput=()=>{ const q=norm(filtro.value); grid.querySelectorAll("figure").forEach(g=>{ g.style.display=g.dataset.t.includes(q)?"":"none"; }); };
+  chat.appendChild(panel); scroll();
+  finConsulta();
 }
 
 // --- Base de precios (CSV: zona,categoria,marca,gramaje,precio) ---
