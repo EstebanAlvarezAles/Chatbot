@@ -39,6 +39,7 @@ header button{background:#ffffff22;color:#fff;border:0;border-radius:8px;padding
 <input type="file" id="file" accept=".csv" hidden>
 <script>
 const PRODUCTOS = [{"categoria": "JABON DE TOCADOR", "marca": "ZK12", "gramaje": "420"}, {"categoria": "JABON DE TOCADOR", "marca": "PROTEX", "gramaje": "330"}, {"categoria": "JABON DE TOCADOR", "marca": "REXONA", "gramaje": "330"}, {"categoria": "LAVAVAJILLAS", "marca": "ZAGAZ", "gramaje": "235"}, {"categoria": "LAVAVAJILLAS", "marca": "AXION", "gramaje": "235"}, {"categoria": "LAVAVAJILLAS", "marca": "LAVA", "gramaje": "235"}, {"categoria": "LAVAVAJILLAS", "marca": "ZAGAZ", "gramaje": "400"}, {"categoria": "LAVAVAJILLAS", "marca": "AXION", "gramaje": "450"}, {"categoria": "LAVAVAJILLAS", "marca": "LAVA", "gramaje": "450"}, {"categoria": "LAVAVAJILLAS", "marca": "KLINPIAX", "gramaje": "425"}, {"categoria": "LAVAVAJILLAS", "marca": "LAVATODO", "gramaje": "425"}, {"categoria": "LAVAVAJILLAS", "marca": "ZAGAZ", "gramaje": "1000"}, {"categoria": "LAVAVAJILLAS", "marca": "AXION", "gramaje": "850"}, {"categoria": "LAVAVAJILLAS", "marca": "LAVA", "gramaje": "900"}, {"categoria": "LAVAVAJILLAS", "marca": "KLINPIAX", "gramaje": "1000"}, {"categoria": "LAVAVAJILLAS", "marca": "LAVATODO", "gramaje": "1000"}, {"categoria": "DETERGENTE LIQUIDO", "marca": "FAB LIQUIDO", "gramaje": "900"}, {"categoria": "DETERGENTE LIQUIDO", "marca": "CICLON LIQUIDO", "gramaje": "900"}, {"categoria": "DETERGENTE LIQUIDO", "marca": "DEJA LIQUIDO", "gramaje": "900"}, {"categoria": "DETERGENTE LIQUIDO", "marca": "FAB LIQUIDO", "gramaje": "2000"}, {"categoria": "DETERGENTE LIQUIDO", "marca": "CICLON LIQUIDO", "gramaje": "1800"}, {"categoria": "DETERGENTE LIQUIDO", "marca": "DEJA LIQUIDO", "gramaje": "1800"}, {"categoria": "DETERGENTE LIQUIDO", "marca": "FAB LIQUIDO", "gramaje": "5000"}, {"categoria": "DETERGENTE LIQUIDO", "marca": "CICLON LIQUIDO", "gramaje": "5000"}, {"categoria": "DETERGENTE POLVO", "marca": "FAB", "gramaje": "1200"}, {"categoria": "DETERGENTE POLVO", "marca": "CICLON", "gramaje": "1200"}, {"categoria": "DETERGENTE POLVO", "marca": "DEJA", "gramaje": "1200"}, {"categoria": "DETERGENTE POLVO", "marca": "ULTRAKLIN", "gramaje": "1100"}, {"categoria": "DETERGENTE POLVO", "marca": "GOL", "gramaje": "1000"}, {"categoria": "DETERGENTE POLVO", "marca": "SURF", "gramaje": "1000"}, {"categoria": "DETERGENTE POLVO", "marca": "FAB", "gramaje": "2000"}, {"categoria": "DETERGENTE POLVO", "marca": "CICLON", "gramaje": "2000"}, {"categoria": "DETERGENTE POLVO", "marca": "DEJA", "gramaje": "2000"}, {"categoria": "DETERGENTE POLVO", "marca": "FAB", "gramaje": "4500"}, {"categoria": "DETERGENTE POLVO", "marca": "CICLON", "gramaje": "4500"}, {"categoria": "DETERGENTE POLVO", "marca": "DEJA", "gramaje": "5000"}, {"categoria": "DETERGENTE POLVO", "marca": "ULTRAKLIN", "gramaje": "4500"}, {"categoria": "DETERGENTE POLVO", "marca": "GOL", "gramaje": "5000"}, {"categoria": "DETERGENTE POLVO", "marca": "SURF", "gramaje": "5000"}, {"categoria": "CLORO LIQUIDO", "marca": "CLOROX", "gramaje": "120"}, {"categoria": "CLORO LIQUIDO", "marca": "CLOROX", "gramaje": "250"}, {"categoria": "CLORO LIQUIDO", "marca": "CLOROX", "gramaje": "300"}, {"categoria": "CLORO LIQUIDO", "marca": "CLOROX", "gramaje": "500"}, {"categoria": "CLORO LIQUIDO", "marca": "CLOROX", "gramaje": "1000"}, {"categoria": "CLORO LIQUIDO", "marca": "CLOROX", "gramaje": "2000"}, {"categoria": "CLORO LIQUIDO", "marca": "CLOROX", "gramaje": "3800"}, {"categoria": "DESINFECTANTES", "marca": "OLIMPIA", "gramaje": "240"}, {"categoria": "DESINFECTANTES", "marca": "OLIMPIA", "gramaje": "450"}, {"categoria": "DESINFECTANTES", "marca": "OLIMPIA", "gramaje": "900"}, {"categoria": "DESINFECTANTES", "marca": "OLIMPIA", "gramaje": "1800"}, {"categoria": "CLORO LIQUIDO", "marca": "TIPS", "gramaje": "120"}, {"categoria": "CLORO LIQUIDO", "marca": "TIPS", "gramaje": "270"}, {"categoria": "CLORO LIQUIDO", "marca": "TIPS", "gramaje": "265"}, {"categoria": "CLORO LIQUIDO", "marca": "TIPS", "gramaje": "500"}, {"categoria": "CLORO LIQUIDO", "marca": "TIPS", "gramaje": "1000"}, {"categoria": "CLORO LIQUIDO", "marca": "TIPS", "gramaje": "2000"}, {"categoria": "CLORO LIQUIDO", "marca": "TIPS", "gramaje": "3800"}, {"categoria": "DESINFECTANTES", "marca": "TIPS", "gramaje": "100"}, {"categoria": "DESINFECTANTES", "marca": "TIPS", "gramaje": "240"}, {"categoria": "DESINFECTANTES", "marca": "TIPS", "gramaje": "500"}, {"categoria": "DESINFECTANTES", "marca": "TIPS", "gramaje": "1000"}, {"categoria": "DESINFECTANTES", "marca": "TIPS", "gramaje": "2000"}, {"categoria": "DESINFECTANTES", "marca": "TIPS", "gramaje": "3800"}, {"categoria": "DESINFECTANTES", "marca": "KALIPTO", "gramaje": "500"}, {"categoria": "DESINFECTANTES", "marca": "KALIPTO", "gramaje": "900"}, {"categoria": "DESINFECTANTES", "marca": "KALIPTO", "gramaje": "1000"}, {"categoria": "DESINFECTANTES", "marca": "KALIPTO", "gramaje": "2000"}, {"categoria": "DESINFECTANTES", "marca": "KALIPTO", "gramaje": "3800"}, {"categoria": "JABON DE LAVAR", "marca": "ALES BLANCO X1", "gramaje": "240"}, {"categoria": "JABON DE LAVAR", "marca": "LAVATODO BLANCO X1", "gramaje": "230"}, {"categoria": "JABON DE LAVAR", "marca": "TOP COMBI BLANCO X1", "gramaje": "230"}, {"categoria": "JABON DE LAVAR", "marca": "ALES BLANCO X2", "gramaje": "480"}, {"categoria": "JABON DE LAVAR", "marca": "LAVATODO BLANCO X2", "gramaje": "460"}, {"categoria": "JABON DE LAVAR", "marca": "TOP COMBI BLANCO X2", "gramaje": "460"}, {"categoria": "JABON DE LAVAR", "marca": "ALES AZUL X1", "gramaje": "230"}, {"categoria": "JABON DE LAVAR", "marca": "LIDER AZUL X1", "gramaje": "250"}, {"categoria": "JABON DE LAVAR", "marca": "ALES AZUL X2", "gramaje": "460"}, {"categoria": "JABON DE LAVAR", "marca": "LAVATODO AZUL X2", "gramaje": "460"}, {"categoria": "JABON DE LAVAR", "marca": "ALES AZUL X4", "gramaje": "920"}, {"categoria": "JABON DE LAVAR", "marca": "AZUL ACTIVO", "gramaje": "920"}, {"categoria": "JABON DE LAVAR", "marca": "LIDER AZUL X4", "gramaje": "640"}];
+const AUDITORES = ["Vicente","Samuel","Mateo","Esteban","Valeria"];
 const ZONAS = ["Moderno","Tradicional Norte","Tradicional Sur"];
 // Nombre mostrado -> nombre en la base
 const CATEGORIAS = {
@@ -57,7 +58,7 @@ let REG = [];
 try { REG = JSON.parse(localStorage.getItem("registros")||"[]"); } catch(e){}
 // --- Envío a Google Sheets (Apps Script) con cola de pendientes ---
 const SHEET_URL = "https://script.google.com/macros/s/AKfycbzUHfxjYJ1y70u9Ykxgfpx4xfk-Xg4pzAfjtmCcmzgf9nepHYeh9pPo_uh05G-8ixkjCA/exec";
-const CAMPOS = ["fecha","zona","accion","categoria","marca","gramaje","precio_base","precio_levantado","coincide"];
+const CAMPOS = ["fecha","auditor","zona","accion","categoria","marca","gramaje","precio_base","precio_levantado","coincide"];
 let PEND = [];
 try { PEND = JSON.parse(localStorage.getItem("pendientes")||"[]"); } catch(e){}
 function guardarPend(){ localStorage.setItem("pendientes",JSON.stringify(PEND)); }
@@ -99,7 +100,7 @@ function askPrice(text, cb){
     bar.style.display="none"; say("$ "+v.toFixed(2),"user"); cb(v); };
 }
 function guardar(extra){
-  const r=Object.assign({fecha:new Date().toISOString().slice(0,19).replace("T"," "),zona:S.zona,accion:S.accion,categoria:S.cat,marca:S.p.marca,gramaje:S.p.gramaje,precio_base:"",precio_levantado:"",coincide:""},extra);
+  const r=Object.assign({fecha:new Date().toISOString().slice(0,19).replace("T"," "),auditor:S.auditor,zona:S.zona,accion:S.accion,categoria:S.cat,marca:S.p.marca,gramaje:S.p.gramaje,precio_base:"",precio_levantado:"",coincide:""},extra);
   REG.push(r);
   PEND.push(Object.fromEntries(CAMPOS.map(c=>[c,r[c]]))); guardarPend(); enviarPendientes();
   localStorage.setItem("registros",JSON.stringify(REG));
@@ -110,6 +111,10 @@ function precioBase(p){
   return v;
 }
 
+function paso0(){
+  say("¿Quién eres?");
+  options(AUDITORES, a=>{ S.auditor=a; say("Hola, "+a+"."); paso1(); });
+}
 function paso1(){
   S.zona=S.accion=S.cat=S.p=null;
   say("¡Hola! ¿En qué zona te encuentras?");
@@ -181,7 +186,7 @@ document.getElementById("file").onchange=e=>{ const f=e.target.files[0]; if(!f) 
   const r=new FileReader(); r.onload=()=>cargarCSV(r.result); r.readAsText(f); e.target.value=""; };
 document.getElementById("bExp").onclick=()=>{
   if(!REG.length){ say("Aún no hay registros para exportar."); return; }
-  const cols=["fecha","zona","accion","categoria","marca","gramaje","precio_base","precio_levantado","coincide"];
+  const cols=["fecha","auditor","zona","accion","categoria","marca","gramaje","precio_base","precio_levantado","coincide"];
   const csv="﻿"+cols.join(",")+"\n"+REG.map(r=>cols.map(c=>'"'+String(r[c]??"").replace(/"/g,'""')+'"').join(",")).join("\n");
   const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));
   a.download="registros_precios_"+new Date().toISOString().slice(0,10)+".csv"; a.click();
@@ -190,7 +195,7 @@ document.getElementById("bExp").onclick=()=>{
 if(!Object.keys(PRECIOS).length){
   fetch("precios_base.csv").then(r=>r.ok?r.text():"").then(t=>{ if(t) cargarCSV(t); }).catch(()=>{});
 }
-paso1();
+paso0();
 </script>
 </body>
 </html>
