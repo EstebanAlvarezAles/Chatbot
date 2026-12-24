@@ -159,10 +159,18 @@ async function fin(){
   options([
     {label:"Otro producto de "+S.cat,value:"p"},
     {label:"Otra categoría",value:"c",cls:"sec"},
-    {label:"Cambiar acción / zona",value:"z",cls:"sec"}], r=>{
+    {label:"Cambiar acción / zona",value:"z",cls:"sec"},
+    {label:"Terminar y enviar",value:"t",cls:"si"}], r=>{
       if(r==="p") paso4(PRODUCTOS.filter(x=>norm(x.categoria)===norm(CATEGORIAS[S.cat])));
-      else if(r==="c") paso3(); else paso1();
+      else if(r==="c") paso3(); else if(r==="t") terminar(); else paso1();
   });
+}
+async function terminar(){
+  if(PEND.length) say("Enviando registros pendientes…");
+  await Promise.race([enviarPendientes(), new Promise(ok=>setTimeout(ok,15000))]);
+  if(PEND.length) say("⚠️ Quedan "+PEND.length+" registro(s) sin enviar por falta de señal. Se enviarán solos cuando vuelva la conexión; no borres los datos del navegador.");
+  else say("✅ Todos los registros fueron enviados. ¡Gracias, "+S.auditor+"!");
+  options([{label:"Empezar de nuevo",value:"n"}], ()=>{ S.auditor=null; paso0(); });
 }
 
 // --- Base de precios (CSV: zona,categoria,marca,gramaje,precio) ---
