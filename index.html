@@ -63,7 +63,7 @@ try { PRECIOS = JSON.parse(localStorage.getItem("precios_base")||"{}"); } catch(
 let REG = [];
 try { REG = JSON.parse(localStorage.getItem("registros")||"[]"); } catch(e){}
 // --- Envío a Google Sheets (Apps Script) con cola de pendientes ---
-const SHEET_URL = "https://script.google.com/macros/s/AKfycbx5EsxVTlJLldAuZY9FbZlMrsWnoZqwGMiPEksn4kKMMqpTrCWjSKDKR7wyqWKbCGnHSg/exec";
+const SHEET_URL = "https://script.google.com/macros/s/AKfycbzUHfxjYJ1y70u9Ykxgfpx4xfk-Xg4pzAfjtmCcmzgf9nepHYeh9pPo_uh05G-8ixkjCA/exec";
 const CAMPOS = ["fecha","auditor","zona","accion","categoria","marca","gramaje","precio_base","precio_levantado","coincide"];
 let PEND = [];
 try { PEND = JSON.parse(localStorage.getItem("pendientes")||"[]"); } catch(e){}
